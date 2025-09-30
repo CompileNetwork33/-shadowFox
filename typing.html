@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Typing Speed Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        h1 {
+            margin-bottom: 1rem;
+        }
+
+        #text-to-type {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 1rem;
+            width: 600px;
+            max-width: 90%;
+            font-size: 1.2rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            white-space: pre-wrap;
+        }
+
+        #user-input {
+            width: 600px;
+            max-width: 90%;
+            font-size: 1.2rem;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        #stats {
+            font-size: 1rem;
+        }
+
+        .correct {
+            color: green;
+        }
+
+        .incorrect {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Typing Speed Test</h1>
+    <div id="text-to-type"></div>
+    <textarea id="user-input" rows="4" placeholder="Start typing here..."></textarea>
+    <div id="stats">Time: <span id="timer">0</span>s | WPM: <span id="wpm">0</span></div>
+
+    <script>
+        const sampleTexts = [
+            "The quick brown fox jumps over the lazy dog.",
+            "Typing speed tests help improve your keyboard skills.",
+            "Practice makes perfect when learning to type faster."
+        ];
+        let startTime;
+        let timerInterval;
+
+        const textEl = document.getElementById("text-to-type");
+        const inputEl = document.getElementById("user-input");
+        const timerEl = document.getElementById("timer");
+        const wpmEl = document.getElementById("wpm");
+
+        function init() {
+            const text = sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+            textEl.textContent = text;
+            inputEl.value = "";
+            inputEl.disabled = false;
+            inputEl.focus();
+            timerEl.textContent = "0";
+            wpmEl.textContent = "0";
+            clearInterval(timerInterval);
+            startTime = null;
+        }
+
+        inputEl.addEventListener("input", () => {
+            if (!startTime) {
+                startTime = Date.now();
+                timerInterval = setInterval(() => {
+                    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                    timerEl.textContent = elapsed;
+                    const words = inputEl.value.trim().split(/\s+/).filter(Boolean).length;
+                    const wpm = elapsed > 0 ? Math.round((words / elapsed) * 60) : 0;
+                    wpmEl.textContent = wpm;
+                }, 1000);
+            }
+
+            const original = textEl.textContent;
+            const typed = inputEl.value;
+            let html = "";
+            for (let i = 0; i < original.length; i++) {
+                if (i < typed.length) {
+                    if (typed[i] === original[i]) {
+                        html += `<span class="correct">${original[i]}</span>`;
+                    } else {
+                        html += `<span class="incorrect">${original[i]}</span>`;
+                    }
+                } else {
+                    html += original[i];
+                }
+            }
+            textEl.innerHTML = html;
+
+            if (typed === original) {
+                clearInterval(timerInterval);
+                inputEl.disabled = true;
+            }
+        });
+
+        init();
+    </script>
+</body>
+
+</html>
